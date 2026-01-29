@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BERKANA IORR - Скрининг развития ребенка 0-6 месяцев</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2em; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; opacity: 0.9; }
+        .content { padding: 40px; }
+        .section { display: none; animation: fadeIn 0.5s; }
+        .section.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 5px;
+        }
+        .warning-box h3, .warning-box h4 { color: #856404; margin-bottom: 10px; }
+        .info-box {
+            background: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 5px;
+        }
+        .question-group {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        .question-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+        .instruction {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 0.95em;
+            color: #004085;
+        }
+        .radio-group { display: flex; flex-direction: column; gap: 10px; }
+        .radio-option {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .radio-option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        .radio-option input[type="radio"] {
+            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        .radio-option.selected {
+            border-color: #667eea;
+            background: #f0f3ff;
+        }
+        input[type="text"], input[type="email"], input[type="tel"],
+        input[type="date"], input[type="number"], select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+            font-family: inherit;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .btn {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            margin-right: 10px;
+        }
+        .btn-secondary:hover { background: #5a6268; }
+        .btn-link {
+            background: none;
+            color: #667eea;
+            text-decoration: underline;
+            padding: 5px;
+            font-size: 0.95em;
+            cursor: pointer;
+            border: none;
+        }
+        .button-group { display: flex; gap: 10px; margin-top: 30px; }
+        .progress-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s;
+        }
+        .consent-short {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .consent-full {
+            display: none;
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin: 20px 0;
+            line-height: 1.8;
+        }
+        .consent-full.show { display: block; }
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            padding: 15px;
+            background: #fff;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        .result-card {
+            padding: 30px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .result-green {
+            background: #d4edda;
+            border-left: 5px solid #28a745;
+        }
+        .result-yellow {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+        }
+        .result-red {
+            background: #f8d7da;
+            border-left: 5px solid #dc3545;
+        }
+        .domain-result {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            margin-bottom: 10px;
+            border-radius: 8px;
+        }
+        .score-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            color: white;
+        }
+        .badge-green { background: #28a745; }
+        .badge-yellow { background: #ffc107; color: #333; }
+        .badge-red { background: #dc3545; }
+        @media print {
+            body { background: white; }
+            .btn, .button-group { display: none; }
+        }
+        @media (max-width: 600px) {
+            .content { padding: 20px; }
+            .header { padding: 30px 20px; }
+            .header h1 { font-size: 1.5em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>BERKANA IORR v3.1</h1>
+            <p>Скрининг развития ребенка 0-6 месяцев</p>
+            <p style="font-size: 0.9em; margin-top: 10px;">Центр BERKANA, Атырау, Казахстан</p>
+        </div>
+        <div class="content">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+            </div>
+
+            <!-- СЕКЦИЯ 0: ИНФОРМИРОВАННОЕ СОГЛАСИЕ -->
+            <div class="section active" id="section-consent">
+                <h2 style="margin-bottom: 20px;">📋 Информированное согласие</h2>
+                <div class="consent-short">
+                    <h3 style="margin-bottom: 15px;">Участие в исследовании</h3>
+                    <p style="margin-bottom: 15px;">Заполняя эту форму, вы участвуете в исследовании для валидации скринингового инструмента BERKANA IORR (0-6 месяцев).</p>
+                    <div class="warning-box">
+                        <h4>⚠️ ВАЖНО ПОНИМАТЬ:</h4>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>Это НЕ медицинская диагностика</li>
+                            <li>Результаты не заменяют консультацию врача</li>
+                            <li>Данные используются анонимно для научных целей</li>
+                            <li>Участие добровольное</li>
+                        </ul>
+                    </div>
+                    <button class="btn-link" onclick="toggleFullConsent()">📚 Нажмите для подробной информации ▼</button>
+                </div>
+
+                <div class="consent-full" id="fullConsent">
+                    <h3>Полное информированное согласие</h3>
+                    <h4 style="margin: 20px 0 10px 0;">О скрининге BERKANA IORR</h4>
+                    <p>BERKANA IORR (Интегративная Оценка Развития Ребенка) - это исследовательский инструмент для оценки развития детей в возрасте 0-6 месяцев. Скрининг разработан Центром BERKANA (Атырау, Казахстан) на основе международных стандартов CDC 2022, ВОЗ и ASQ-3.</p>
+                    <h4 style="margin: 20px 0 10px 0;">Цели исследования</h4>
+                    <p>Ваше участие поможет:</p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Валидировать инструмент раннего выявления рисков развития</li>
+                        <li>Создать нормативные данные для детей Казахстана</li>
+                        <li>Улучшить систему ранней помощи детям</li>
+                        <li>Опубликовать научные результаты в международных журналах</li>
+                    </ul>
+                    <h4 style="margin: 20px 0 10px 0;">Собираемые данные</h4>
+                    <p>Мы собираем: имя ребенка, дату рождения, пол, информацию о развитии, контактные данные родителя (имя, телефон, email).</p>
+                    <h4 style="margin: 20px 0 10px 0;">Конфиденциальность и защита данных</h4>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li><strong>Безопасное хранение:</strong> Данные хранятся в защищенной системе Google Sheets</li>
+                        <li><strong>Ограниченный доступ:</strong> Только администраторы Центра BERKANA</li>
+                        <li><strong>Анонимность в публикациях:</strong> Используются только обобщенные данные</li>
+                        <li><strong>Не передаем третьим лицам:</strong> Ваши данные остаются у нас</li>
+                        <li><strong>Право на удаление:</strong> Вы можете запросить удаление данных в любое время</li>
+                    </ul>
+                    <h4 style="margin: 20px 0 10px 0;">Ваши права</h4>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Отказаться от участия в любой момент</li>
+                        <li>Запросить копию ваших данных</li>
+                        <li>Запросить удаление ваших данных</li>
+                        <li>Задать любые вопросы о исследовании</li>
+                    </ul>
+                    <h4 style="margin: 20px 0 10px 0;">Юридический отказ от ответственности</h4>
+                    <p>Центр BERKANA не несет ответственности за решения, принятые на основе результатов скрининга без консультации с квалифицированным медицинским специалистом. Скрининг является только ориентировочным инструментом и не заменяет профессиональную медицинскую консультацию, диагностику или лечение.</p>
+                    <h4 style="margin: 20px 0 10px 0;">Авторские права</h4>
+                    <p>© 2026 Центр BERKANA. Все права защищены. BERKANA IORR является интеллектуальной собственностью Центра BERKANA (Атырау, Казахстан). Несанкционированное копирование запрещено.</p>
+                    <h4 style="margin: 20px 0 10px 0;">Контакты</h4>
+                    <p><strong>Центр BERKANA</strong><br>
+                    Email: berkanabbc@gmail.com<br>
+                    Телефон: +7 700 133 45 66<br>
+                    Адрес: Атырау, Казахстан</p>
+                    <button class="btn-link" onclick="toggleFullConsent()">▲ Свернуть подробную информацию</button>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="consentCheck" required>
+                    <label for="consentCheck">Я прочитал(а) и согласен(на) с условиями. Я понимаю, что это исследовательский инструмент, не заменяющий медицинскую консультацию. Я даю согласие на обработку данных для научных целей.</label>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="startScreening()">Начать скрининг</button>
+                </div>
+            </div>
+
+            <!-- СЕКЦИЯ 1: БАЗОВАЯ ИНФОРМАЦИЯ -->
+            <div class="section" id="section-1">
+                <h2 style="margin-bottom: 30px;">Информация о ребенке и семье</h2>
+                <div class="question-group">
+                    <label class="question-label">Имя ребенка:</label>
+                    <input type="text" id="childName" placeholder="Введите имя ребенка" required>
+                </div>
+                <div class="question-group">
+                    <label class="question-label">Дата рождения ребенка:</label>
+                    <input type="date" id="birthDate" required onchange="calculateAge()">
+                    <div id="ageDisplay" style="margin-top: 10px; font-weight: 600; color: #667eea;"></div>
+                </div>
+                <div class="question-group">
+                    <label class="question-label">Пол ребенка:</label>
+                    <select id="gender" required>
+                        <option value="">Выберите...</option>
+                        <option value="male">Мальчик</option>
+                        <option value="female">Девочка</option>
+                    </select>
+                </div>
+                <div class="question-group">
+                    <label class="question-label">Ваше имя (родитель/опекун):</label>
+                    <input type="text" id="parentName" placeholder="Введите ваше имя" required>
+                </div>
+                <div class="question-group">
+                    <label class="question-label">Телефон:</label>
+                    <input type="tel" id="phone" placeholder="+7 (___) ___-__-__" required>
+                </div>
+                <div class="question-group">
+                    <label class="question-label">Email:</label>
+                    <input type="email" id="email" placeholder="example@email.com" required>
+                </div>
+                <div class="question-group">
+                    <label class="question-label">Есть ли в семье дети с установленными диагнозами развития (РАС, ДЦП, задержка развития и др.)?</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="familyHistory" value="yes" required>
+                            Да, есть
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="familyHistory" value="no">
+                            Нет
+                        </label>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="nextSection(1)">Далее</button>
+                </div>
+            </div>
+
+            <!-- СЕКЦИЯ 2: ВОПРОСЫ -->
+            <div class="section" id="section-questions">
+                <div id="questionsContainer"></div>
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="previousSection()">Назад</button>
+                    <button class="btn btn-primary" onclick="submitScreening()">Завершить</button>
+                </div>
+            </div>
+
+            <!-- СЕКЦИЯ 3: РЕЗУЛЬТАТЫ -->
+            <div class="section" id="section-results">
+                <h2 style="margin-bottom: 30px;">Результаты скрининга</h2>
+                <div id="resultsContainer"></div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="showFeedback()">Продолжить →</button>
+                    <button class="btn btn-secondary" onclick="downloadPDF()">Скачать PDF</button>
+                </div>
+            </div>
+
+            <!-- СЕКЦИЯ 4: ОБРАТНАЯ СВЯЗЬ -->
+            <div class="section" id="section-feedback">
+                <h2 style="margin-bottom: 30px;">📝 Ваше мнение важно для нас!</h2>
+                <div class="info-box">
+                    <p>Пожалуйста, помогите нам улучшить скрининг, ответив на несколько вопросов:</p>
+                </div>
+                <div class="question-group">
+                    <label class="question-label">1. Были ли вопросы понятны?</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="clarity" value="5">
+                            Очень понятно
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="clarity" value="4">
+                            В основном понятно
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="clarity" value="3">
+                            Некоторые вопросы были непонятны
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="clarity" value="2">
+                            Многие вопросы непонятны
+                        </label>
+                    </div>
+                </div>
+                <div class="question-group">
+                    <label class="question-label">2. Было ли удобно заполнять скрининг?</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="usability" value="5">
+                            Очень удобно
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="usability" value="4">
+                            Достаточно удобно
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="usability" value="3">
+                            Были некоторые сложности
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="usability" value="2">
+                            Было неудобно
+                        </label>
+                    </div>
+                </div>
+                <div class="question-group">
+                    <label class="question-label">3. Сколько времени заняло заполнение?</label>
+                    <input type="number" id="timeSpent" placeholder="Примерно сколько минут?" min="1" max="120">
+                </div>
+                <div class="question-group">
+                    <label class="question-label">4. Есть ли у вас комментарии или предложения?</label>
+                    <textarea id="comments" placeholder="Ваши комментарии (необязательно)"></textarea>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="skipFeedback()">Пропустить</button>
+                    <button class="btn btn-primary" onclick="submitFeedback()">Отправить отзыв</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const SCREENING_DATA = 
+        {
+            "moduleA": {
+                "title": "Модуль А: Ранние признаки (0-2 месяца)",
+                "description": "Этот модуль помогает выявить признаки, требующие внимания специалиста в самом раннем возрасте.",
+                "questions": [
+                    {"id": "A1", "text": "Ребенок реагирует на громкие звуки (вздрагивает, моргает, замирает)?", "instruction": "КАК ПРОВЕРИТЬ: Хлопните в ладоши на расстоянии 30-50 см от ребенка.", "minAge": 0, "needsAttention": true},
+                    {"id": "A2", "text": "Ребенок фиксирует взгляд на вашем лице хотя бы на несколько секунд?", "instruction": "КАК ПРОВЕРИТЬ: Держите ребенка на руках на расстоянии 20-30 см от лица.", "minAge": 0, "needsAttention": true},
+                    {"id": "A3", "text": "Ребенок издает какие-либо звуки (кряхтит, гулит)?", "instruction": "Понаблюдайте в течение дня. Любые звуки, кроме плача, считаются.", "minAge": 0, "needsAttention": true},
+                    {"id": "A4", "text": "Когда ребенок лежит на спине, он шевелит руками и ногами?", "instruction": "Положите ребенка на спину. Понаблюдайте 1-2 минуты.", "minAge": 0, "needsAttention": false},
+                    {"id": "A5", "text": "Ребенок приподнимает голову, когда лежит на животе?", "instruction": "Положите на живот. Даже попытка на 1-2 секунды считается.", "minAge": 0, "needsAttention": false}
+                ]
+            },
+            "moduleB": {
+                "title": "Модуль B: Основной скрининг (2-6 месяцев)",
+                "domains": [
+                    {"id": "attention_areas", "name": "Области, требующие внимания", "description": "Важные признаки развития, за которыми стоит наблюдать особенно внимательно", "questions": [
+                        {"id": "AA1", "text": "Ребенок реагирует на громкие звуки (поворачивает голову, вздрагивает)?", "instruction": "Хлопните сбоку от ребенка на расстоянии 30 см.", "minAge": 2, "needsAttention": true},
+                        {"id": "AA2", "text": "Ребенок фиксирует взгляд на вашем лице и следит за ним?", "instruction": "Держите ребенка на руках, медленно двигайте лицом влево-вправо.", "minAge": 2, "needsAttention": true},
+                        {"id": "AA3", "text": "Ребенок улыбается в ответ на вашу улыбку?", "instruction": "Наклонитесь, улыбнитесь и заговорите нежным голосом.", "minAge": 2, "needsAttention": true},
+                        {"id": "AA4", "text": "Ребенок издает разнообразные звуки (гулит, агукает)?", "instruction": "Понаблюдайте в течение дня.", "minAge": 3, "needsAttention": true},
+                        {"id": "AA5", "text": "Ребенок держит голову уверенно вертикально (4+ мес)?", "instruction": "Возьмите под мышки, держите вертикально.", "minAge": 4, "needsAttention": true},
+                        {"id": "AA6", "text": "Ребенок опирается на предплечья на животе (5+ мес)?", "instruction": "Положите на живот. Опора на предплечья, грудь приподнята.", "minAge": 5, "needsAttention": true},
+                        {"id": "AA7", "text": "Ребенок тянется к игрушкам (5+ мес)?", "instruction": "Покажите игрушку на расстоянии 15-20 см.", "minAge": 5, "needsAttention": true}
+                    ]},
+                    {"id": "gross_motor", "name": "Крупная моторика", "description": "Движения тела, контроль головы, туловища", "questions": [
+                        {"id": "GM1", "text": "Ребенок приподнимает голову на 45° на животе?", "instruction": "Положите на живот. Голова на уровне плеч.", "minAge": 3, "needsAttention": false},
+                        {"id": "GM2", "text": "Ребенок держит голову ровно вертикально?", "instruction": "Возьмите под мышки вертикально. Голова стабильна.", "minAge": 3, "needsAttention": false},
+                        {"id": "GM3", "text": "Ребенок опирается на выпрямленные руки на животе?", "instruction": "Положите на живот. Руки выпрямлены.", "minAge": 5, "needsAttention": false},
+                        {"id": "GM4", "text": "Ребенок выгибается назад на спине?", "instruction": "Положите на спину. Выгибается назад.", "minAge": 4, "needsAttention": false},
+                        {"id": "GM5", "text": "Ребенок опирается на ноги вертикально?", "instruction": "Держите над поверхностью. Ножки выпрямляются.", "minAge": 4, "needsAttention": false},
+                        {"id": "GM6", "text": "Ребенок переворачивается?", "instruction": "Понаблюдайте. Хотя бы в одну сторону.", "minAge": 5, "needsAttention": false},
+                        {"id": "GM7", "text": "Ребенок сидит с поддержкой?", "instruction": "Посадите с поддержкой. Спина прямая 10-20 сек.", "minAge": 4, "needsAttention": false}
+                    ]},
+                    {"id": "fine_motor", "name": "Мелкая моторика", "description": "Движения рук, захваты, координация", "questions": [
+                        {"id": "FM1", "text": "Ребенок следит глазами за игрушкой?", "instruction": "Медленно двигайте игрушку перед лицом.", "minAge": 2, "needsAttention": false},
+                        {"id": "FM2", "text": "Ребенок держит руки открытыми?", "instruction": "Понаблюдайте в расслабленном состоянии.", "minAge": 2, "needsAttention": false},
+                        {"id": "FM3", "text": "Ребенок подносит руки ко рту?", "instruction": "Понаблюдайте в течение дня.", "minAge": 2, "needsAttention": false},
+                        {"id": "FM4", "text": "Ребенок тянется к игрушкам рядом?", "instruction": "Положите игрушку на 10-15 см.", "minAge": 4, "needsAttention": false},
+                        {"id": "FM5", "text": "Ребенок хватает игрушку при касании ладони?", "instruction": "Прикоснитесь к ладошке.", "minAge": 4, "needsAttention": false},
+                        {"id": "FM6", "text": "Ребенок удерживает игрушку несколько секунд?", "instruction": "Дайте погремушку. Держит 3-5 сек.", "minAge": 4, "needsAttention": false},
+                        {"id": "FM7", "text": "Ребенок перекладывает игрушку из руки в руку?", "instruction": "Дайте в одну руку.", "minAge": 6, "needsAttention": false},
+                        {"id": "FM8", "text": "Ребенок трясет погремушкой?", "instruction": "Дайте погремушку.", "minAge": 5, "needsAttention": false}
+                    ]},
+                    {"id": "communication", "name": "Коммуникация и речь", "description": "Звуки, реакция на речь, общение", "questions": [
+                        {"id": "COM1", "text": "Ребенок поворачивается к источнику звука?", "instruction": "Говорите сбоку от ребенка.", "minAge": 4, "needsAttention": false},
+                        {"id": "COM2", "text": "Ребенок издает разные звуки (гу, бу, ма)?", "instruction": "Понаблюдайте за разнообразием.", "minAge": 4, "needsAttention": false},
+                        {"id": "COM3", "text": "Ребенок 'разговаривает' в ответ?", "instruction": "Поговорите с ребенком.", "minAge": 3, "needsAttention": false},
+                        {"id": "COM4", "text": "Ребенок меняет интонацию звуков?", "instruction": "Послушайте гуление.", "minAge": 4, "needsAttention": false},
+                        {"id": "COM5", "text": "Ребенок смеется вслух?", "instruction": "Поиграйте, пощекочите.", "minAge": 4, "needsAttention": false}
+                    ]},
+                    {"id": "social_emotional", "name": "Социально-эмоциональное развитие", "description": "Взаимодействие с людьми, эмоции", "questions": [
+                        {"id": "SE1", "text": "Ребенок узнает вас и реагирует по-особому?", "instruction": "Оживляется при вашем появлении.", "minAge": 3, "needsAttention": false},
+                        {"id": "SE2", "text": "Ребенок реагирует по-разному на знакомых и незнакомых?", "instruction": "С близкими оживленный.", "minAge": 4, "needsAttention": false},
+                        {"id": "SE3", "text": "Ребенок успокаивается на руках?", "instruction": "Когда плачет, берете - успокаивается.", "minAge": 2, "needsAttention": false},
+                        {"id": "SE4", "text": "Ребенок показывает разные эмоции?", "instruction": "Понаблюдайте за мимикой.", "minAge": 3, "needsAttention": false},
+                        {"id": "SE5", "text": "Ребенок проявляет интерес к людям?", "instruction": "Смотрит, улыбается.", "minAge": 3, "needsAttention": false}
+                    ]}
+                ]
+            }
+        }
+        ;
+        
+        let responses = {}, childAgeMonths = 0, selectedModule = null;
+        
+        function toggleFullConsent() {
+            document.getElementById('fullConsent').classList.toggle('show');
+        }
+        
+        function startScreening() {
+            if (!document.getElementById('consentCheck').checked) {
+                alert('Пожалуйста, подтвердите согласие');
+                return;
+            }
+            showSection('section-1');
+            updateProgress(20);
+        }
+        
+        function calculateAge() {
+            const birthDate = document.getElementById('birthDate').value;
+            if (!birthDate) return;
+            const diff = Math.abs(new Date() - new Date(birthDate));
+            childAgeMonths = Math.floor(diff / (1000 * 60 * 60 * 24 * 30));
+            const display = document.getElementById('ageDisplay');
+            if (childAgeMonths < 0 || childAgeMonths > 6) {
+                display.textContent = 'Скрининг для детей 0-6 месяцев';
+                display.style.color = '#dc3545';
+            } else {
+                display.textContent = `Возраст: ${childAgeMonths} месяцев`;
+                display.style.color = '#28a745';
+            }
+        }
+        
+        function nextSection(n) {
+            if (n === 1) {
+                const fields = ['childName', 'birthDate', 'gender', 'parentName', 'phone', 'email'];
+                if (fields.some(f => !document.getElementById(f).value)) {
+                    alert('Заполните все поля');
+                    return;
+                }
+                if (!document.querySelector('input[name="familyHistory"]:checked')) {
+                    alert('Ответьте на все вопросы');
+                    return;
+                }
+                if (childAgeMonths < 0 || childAgeMonths > 6) {
+                    alert('Скрининг для 0-6 месяцев');
+                    return;
+                }
+                selectedModule = childAgeMonths < 2 ? 'moduleA' : 'moduleB';
+                generateQuestions();
+                showSection('section-questions');
+                updateProgress(50);
+            }
+        }
+        
+        function previousSection() {
+            showSection('section-1');
+            updateProgress(20);
+        }
+        
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+        
+        function updateProgress(p) {
+            document.getElementById('progressBar').style.width = p + '%';
+        }
+        
+        function generateQuestions() {
+            const container = document.getElementById('questionsContainer');
+            const data = SCREENING_DATA[selectedModule];
+            let html = `<div class="info-box"><h3>${data.title}</h3><p>${data.description}</p></div>`;
+            
+            if (selectedModule === 'moduleA') {
+                data.questions.forEach(q => {
+                    if (childAgeMonths >= q.minAge) {
+                        html += generateQuestionHtml(q);
+                    }
+                });
+            } else {
+                data.domains.forEach(domain => {
+                    html += `<div class="question-group" style="background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%); border-left: 4px solid #667eea;">
+                        <h3 style="color: #667eea;">${domain.name}</h3>
+                        <p style="color: #666;">${domain.description}</p>
+                    </div>`;
+                    domain.questions.forEach(q => {
+                        if (childAgeMonths >= q.minAge) {
+                            html += generateQuestionHtml(q);
+                        }
+                    });
+                });
+            }
+            container.innerHTML = html;
+        }
+        
+        function generateQuestionHtml(q) {
+            return `<div class="question-group" ${q.needsAttention ? 'style="border-left: 4px solid #17a2b8;"' : ''}>
+                <div class="question-label">${q.needsAttention ? '👁️ ' : ''}${q.text}</div>
+                ${q.instruction ? `<div class="instruction">💡 ${q.instruction}</div>` : ''}
+                <div class="radio-group">
+                    <label class="radio-option"><input type="radio" name="${q.id}" value="10" onchange="saveResponse('${q.id}',10,${q.needsAttention})">✅ Да</label>
+                    <label class="radio-option"><input type="radio" name="${q.id}" value="5" onchange="saveResponse('${q.id}',5,${q.needsAttention})">⚠️ Иногда</label>
+                    <label class="radio-option"><input type="radio" name="${q.id}" value="0" onchange="saveResponse('${q.id}',0,${q.needsAttention})">❌ Еще нет</label>
+                    <label class="radio-option"><input type="radio" name="${q.id}" value="NA" onchange="saveResponse('${q.id}','NA',${q.needsAttention})">❓ Не проверяли</label>
+                </div>
+            </div>`;
+        }
+        
+        function saveResponse(id, val, att) {
+            responses[id] = {value: val, needsAttention: att};
+        }
+        
+        function submitScreening() {
+            const allQ = selectedModule === 'moduleA' ? SCREENING_DATA.moduleA.questions : getAllQuestions();
+            const relevant = allQ.filter(q => childAgeMonths >= q.minAge);
+            if (relevant.some(q => !responses[q.id])) {
+                alert('Ответьте на все вопросы');
+                return;
+            }
+            const results = calculateResults();
+            displayResults(results);
+            showSection('section-results');
+            updateProgress(80);
+        }
+        
+        function getAllQuestions() {
+            return SCREENING_DATA.moduleB.domains.flatMap(d => d.questions);
+        }
+        
+        function calculateResults() {
+            const results = {
+                basicInfo: {
+                    childName: document.getElementById('childName').value,
+                    age: childAgeMonths,
+                    gender: document.getElementById('gender').value === 'male' ? 'Мальчик' : 'Девочка',
+                    familyHistory: document.querySelector('input[name="familyHistory"]:checked').value === 'yes' ? 'Да' : 'Нет'
+                },
+                domains: {},
+                overallScore: 0,
+                riskGroup: 'control'
+            };
+            
+            if (selectedModule === 'moduleA') {
+                const qs = SCREENING_DATA.moduleA.questions.filter(q => childAgeMonths >= q.minAge);
+                let total = 0, max = 0, attCount = 0, naCount = 0;
+                qs.forEach(q => {
+                    const r = responses[q.id];
+                    if (r.value !== 'NA') {
+                        total += parseInt(r.value);
+                        max += 10;
+                        if (q.needsAttention && r.value === 0) attCount++;
+                    } else if (q.needsAttention) naCount++;
+                });
+                const pct = max > 0 ? (total/max*100).toFixed(1) : 0;
+                results.domains.moduleA = {
+                    name: 'Ранние признаки',
+                    score: total,
+                    maxScore: max,
+                    percentage: pct,
+                    zone: getZone(pct),
+                    naCount: naCount
+                };
+                results.overallScore = pct;
+            } else {
+                SCREENING_DATA.moduleB.domains.forEach(domain => {
+                    const qs = domain.questions.filter(q => childAgeMonths >= q.minAge);
+                    let total = 0, max = 0, attCount = 0, naCount = 0;
+                    qs.forEach(q => {
+                        const r = responses[q.id];
+                        if (r.value !== 'NA') {
+                            total += parseInt(r.value);
+                            max += 10;
+                            if (q.needsAttention && r.value === 0) attCount++;
+                        } else if (q.needsAttention) naCount++;
+                    });
+                    const pct = max > 0 ? (total/max*100).toFixed(1) : 0;
+                    results.domains[domain.id] = {
+                        name: domain.name,
+                        score: total,
+                        maxScore: max,
+                        percentage: pct,
+                        zone: getZone(pct),
+                        naCount: naCount
+                    };
+                });
+                const avg = Object.values(results.domains).reduce((a,d) => a + parseFloat(d.percentage), 0) / Object.keys(results.domains).length;
+                results.overallScore = avg.toFixed(1);
+            }
+            
+            if (results.basicInfo.familyHistory === 'Да' || results.overallScore < 60) {
+                results.riskGroup = 'risk';
+            }
+            return results;
+        }
+        
+        function getZone(pct) {
+            return pct >= 75 ? 'green' : pct >= 50 ? 'yellow' : 'red';
+        }
+        
+        function displayResults(r) {
+            const c = document.getElementById('resultsContainer');
+            let html = `<div class="info-box" style="background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);">
+                <h3>🙏 Благодарим за участие!</h3>
+                <p>Ваш вклад помогает развитию науки о раннем детском развитии.</p>
+            </div>
+            <div class="result-card result-${getZone(r.overallScore)}">
+                <h3>Общий результат</h3>
+                <div style="display: flex; justify-content: space-between; margin-top: 20px;">
+                    <div><p style="font-size: 2.5em; font-weight: bold;">${r.overallScore}%</p><p>освоения навыков</p></div>
+                    <div><span class="score-badge badge-${getZone(r.overallScore)}">${getZoneText(getZone(r.overallScore))}</span></div>
+                </div>
+            </div>`;
+            
+            Object.keys(r.domains).forEach(k => {
+                const d = r.domains[k];
+                html += `<div class="domain-result">
+                    <div><strong>${d.name}</strong><p style="color: #666; font-size: 0.9em;">${d.score} из ${d.maxScore} баллов</p></div>
+                    <div style="text-align: right;"><div style="font-size: 1.5em; font-weight: bold; color: ${getZoneColor(d.zone)}">${d.percentage}%</div>
+                    <span class="score-badge badge-${d.zone}" style="font-size: 0.85em;">${getZoneText(d.zone)}</span></div>
+                </div>`;
+                if (d.naCount > 0) {
+                    html += `<div class="warning-box" style="margin: 10px 0 20px;">
+                        <p>⚠️ Вы не проверили ${d.naCount} признаков в "${d.name}". Рекомендуем понаблюдать и при необходимости обратиться к врачу.</p>
+                    </div>`;
+                }
+            });
+            
+            html += `<div class="result-card" style="background: #f8f9fa; margin-top: 30px;">
+                <h3>💡 Рекомендации</h3>${getRecommendations(r)}
+            </div>
+            <div class="info-box" style="margin-top: 20px;">
+                <h4>📞 Контакты Центра BERKANA</h4>
+                <p>Если остались вопросы:<br><br><strong>Email:</strong> berkanabbc@gmail.com<br>
+                <strong>Телефон:</strong> +7 700 133 45 66<br><strong>Адрес:</strong> Атырау, Казахстан</p>
+            </div>`;
+            c.innerHTML = html;
+        }
+        
+        function getZoneText(z) {
+            return {green: 'Соответствует норме', yellow: 'Требует внимания', red: 'Нужна консультация'}[z];
+        }
+        
+        function getZoneColor(z) {
+            return {green: '#28a745', yellow: '#ffc107', red: '#dc3545'}[z];
+        }
+        
+        function getRecommendations(r) {
+            let html = '';
+            if (r.overallScore >= 75) {
+                html = '<p><strong>Развитие соответствует возрасту.</strong></p><p style="margin-top: 15px;">Продолжайте общаться с ребенком и регулярно посещайте педиатра.</p>';
+            } else if (r.overallScore >= 50) {
+                html = '<p><strong>Некоторые навыки требуют внимания.</strong></p><p style="margin-top: 15px;">Рекомендуем консультацию педиатра. Повторите скрининг через 1-2 месяца.</p>';
+            } else {
+                html = '<p><strong>Рекомендуется консультация специалиста.</strong></p><p style="margin-top: 15px;">Обратитесь к педиатру. Возможно, потребуется повторный скрининг через 1-2 месяца.</p>';
+            }
+            if (r.riskGroup === 'risk') {
+                html += '<div class="warning-box" style="margin-top: 20px;"><p><strong>⚠️ Группа наблюдения</strong> (семейный анамнез или результаты). Требуется более тщательное наблюдение.</p></div>';
+            }
+            return html;
+        }
+        
+        function showFeedback() {
+            showSection('section-feedback');
+            updateProgress(90);
+        }
+        
+        function skipFeedback() {
+            alert('Спасибо за участие!');
+            window.location.reload();
+        }
+        
+        function submitFeedback() {
+            if (!document.querySelector('input[name="clarity"]:checked') || !document.querySelector('input[name="usability"]:checked')) {
+                alert('Ответьте на обязательные вопросы');
+                return;
+            }
+            alert('Спасибо за ваш отзыв!');
+            window.location.reload();
+        }
+        
+        function downloadPDF() {
+            const {jsPDF} = window.jspdf;
+            const doc = new jsPDF();
+            doc.setFontSize(20);
+            doc.setTextColor(102, 126, 234);
+            doc.text('BERKANA Center Atyrau', 105, 20, {align: 'center'});
+            doc.setFontSize(16);
+            doc.setTextColor(0, 0, 0);
+            doc.text('Результаты BERKANA IORR v3.1', 105, 30, {align: 'center'});
+            doc.setFontSize(10);
+            doc.text('berkanabbc@gmail.com | +7 700 133 45 66', 105, 38, {align: 'center'});
+            doc.setFontSize(60);
+            doc.setTextColor(200, 200, 200);
+            doc.text('BERKANA', 105, 150, {align: 'center', angle: 45});
+            doc.setFontSize(12);
+            doc.setTextColor(0, 0, 0);
+            let y = 55;
+            const name = document.getElementById('childName').value;
+            doc.text(`Имя: ${name}`, 20, y);
+            y += 8;
+            doc.text(`Возраст: ${childAgeMonths} мес`, 20, y);
+            y += 15;
+            const text = document.getElementById('resultsContainer').innerText;
+            const lines = doc.splitTextToSize(text, 170);
+            lines.forEach(line => {
+                if (y > 270) {
+                    doc.addPage();
+                    y = 20;
+                }
+                doc.text(line, 20, y);
+                y += 6;
+            });
+            doc.save(`BERKANA_${name}_${new Date().toLocaleDateString()}.pdf`);
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            document.addEventListener('change', e => {
+                if (e.target.type === 'radio') {
+                    e.target.closest('.radio-group').querySelectorAll('.radio-option').forEach(o => o.classList.remove('selected'));
+                    e.target.closest('.radio-option').classList.add('selected');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
